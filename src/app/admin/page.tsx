@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Boxes, CircleAlert, Clock3, Store, Tags, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Boxes, CircleAlert, Clock3, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createCategory, featureStore, moderateStore, toggleCategory, unfeatureStore } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin dashboard" };
 
-const money = (value: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value);
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(new Date(value));
 
 export default async function AdminDashboardPage() {
