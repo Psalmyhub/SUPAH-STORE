@@ -44,12 +44,12 @@ export async function submitBusinessApplication(formData: FormData) {
   const city = requiredText(formData, "city", "city", 100);
   const address = optionalText(formData, "address", 300);
   const rawWhatsapp = requiredText(formData, "whatsapp_number", "WhatsApp number", 30);
-  const whatsapp = rawWhatsapp.replace(/[\\s()+-]/g, "");
+  const whatsapp = rawWhatsapp.replace(/[\s()+-]/g, "");
   if (!/^[1-9][0-9]{7,14}$/.test(whatsapp)) {
     throw new Error("Enter your WhatsApp number with country code, e.g. 2348012345678.");
   }
   const rawPhone = optionalText(formData, "phone_number", 30);
-  const phone = rawPhone ? rawPhone.replace(/[\\s()+-]/g, "") : null;
+  const phone = rawPhone ? rawPhone.replace(/[\s()+-]/g, "") : null;
   if (phone && !/^[1-9][0-9]{7,14}$/.test(phone)) throw new Error("Enter a valid business phone number with country code.");
 
   const ownerSocialPlatform = requiredText(formData, "owner_social_platform", "owner social platform", 30);
@@ -67,7 +67,7 @@ export async function submitBusinessApplication(formData: FormData) {
   }
 
   const baseSlug = storeName.toLowerCase().normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!baseSlug) throw new Error("Choose a business name that can be used for a store URL.");
 
   let slug = baseSlug;
