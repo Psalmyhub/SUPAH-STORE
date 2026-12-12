@@ -65,6 +65,6 @@ export default async function VendorApplicationPage() {
     <p className="eyebrow">APPLICATION STATUS</p><h1 className="mt-3 text-3xl font-black">{store.store_name}</h1>
     <p className="mt-5 rounded-xl bg-[#f0f6ef] p-4 font-semibold text-[var(--brand)]">{statusText}</p>
     {store.rejection_reason && <p className="mt-4 text-sm text-slate-600">Admin feedback: {store.rejection_reason}</p>}
-    <p className="muted mt-5 text-sm">Store status: {store.status}</p><Link href="/" className="mt-6 inline-block font-bold text-[var(--brand)]">Back to marketplace →</Link>
+    <p className="muted mt-5 text-sm">Store status: {store.status}</p>{store.status === "approved" && <Link href="/vendor/products" className="mt-6 inline-flex rounded-xl bg-[var(--brand)] px-5 py-3 font-bold text-white">Manage products / Post a product →</Link>}<Link href="/" className="mt-6 inline-block font-bold text-[var(--brand)]">Back to marketplace →</Link>
   </section></main>;
 }
