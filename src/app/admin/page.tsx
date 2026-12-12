@@ -27,6 +27,8 @@ export default async function AdminDashboardPage() {
     supabase.from("featured_stores").select("id, store_id, is_active, starts_at, stores(store_name, slug)").eq("is_active", true).order("starts_at", { ascending: false })
   ]);
 
+  // Do not silently turn a Supabase/RLS failure into an empty dashboard.
+  const storesLoadError = storesResult.error?.message ?? null;
   const stores = storesResult.data ?? [];
   const categories = categoriesResult.data ?? [];
   const pending = stores.filter((store) => store.status === "pending");
@@ -58,13 +60,15 @@ export default async function AdminDashboardPage() {
         <span className="rounded-full border border-[#d8e8d9] bg-white px-4 py-2 text-xs font-bold text-[var(--brand)]">Signed in as administrator</span>
       </div>
 
+      {storesLoadError && <section role="alert" className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900"><h2 className="font-extrabold">Vendor applications could not be loaded</h2><p className="mt-2">Supabase returned an error while reading the stores table. The dashboard was previously hiding this error and displaying an empty list.</p><p className="mt-2 break-words font-mono text-xs">{storesLoadError}</p><p className="mt-2">Please share this exact error so the database permission or schema issue can be corrected.</p></section>}
+
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({label,value,detail,icon:Icon}) => <article key={label} className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-slate-500">{label}</span><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#edf5ed] text-[var(--brand)]"><Icon size={19}/></span></div><p className="mt-4 text-3xl font-black tabular-nums">{value}</p><p className="mt-1 text-xs text-slate-500">{detail}</p></article>)}
       </section>
 
       <section className="mt-9 rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="eyebrow">VENDOR APPROVALS</p><h2 className="mt-2 text-xl font-black">Applications awaiting review</h2></div><span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">{pending.length} pending</span></div>
-        {pending.length === 0 ? <div className="mt-6 rounded-2xl bg-[#f7f9f6] p-8 text-center"><BadgeCheck className="mx-auto text-[var(--brand)]" size={30}/><p className="mt-3 font-bold">You&apos;re all caught up</p><p className="muted mt-1 text-sm">New vendor applications will appear here.</p></div> : <div className="mt-6 space-y-4">
+        {storesLoadError ? <p className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">Pending applications are unavailable until the database read error above is fixed.</p> : pending.length === 0 ? <div className="mt-6 rounded-2xl bg-[#f7f9f6] p-8 text-center"><BadgeCheck className="mx-auto text-[var(--brand)]" size={30}/><p className="mt-3 font-bold">You&apos;re all caught up</p><p className="muted mt-1 text-sm">New vendor applications will appear here.</p></div> : <div className="mt-6 space-y-4">
           {pending.map((store) => { const owner = ownerMap.get(store.owner_id); return <article key={store.id} className="rounded-2xl border border-[var(--line)] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-extrabold">{store.store_name}</h3><p className="mt-1 text-sm text-slate-500">{owner?.full_name || "Vendor"} · {owner?.email || "No email"}</p><p className="mt-1 text-xs text-slate-500">{store.city}, {store.state} · Submitted {date(store.created_at)}</p></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Pending</span></div>
             {store.description && <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{store.description}</p>}
@@ -90,7 +94,7 @@ export default async function AdminDashboardPage() {
         <div><p className="eyebrow">STORE DIRECTORY</p><h2 className="mt-2 text-xl font-black">All vendor stores</h2></div>
         <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-wide text-slate-500"><th className="py-3 pr-4">Store</th><th className="py-3 pr-4">Owner</th><th className="py-3 pr-4">Location</th><th className="py-3 pr-4">Status</th><th className="py-3">Action</th></tr></thead><tbody>
           {stores.map((store) => { const owner = ownerMap.get(store.owner_id); return <tr key={store.id} className="border-b border-[var(--line)] last:border-0"><td className="py-4 pr-4"><p className="font-bold">{store.store_name}</p><p className="mt-1 text-xs text-slate-500">/{store.slug}</p></td><td className="py-4 pr-4">{owner?.full_name || owner?.email || "—"}</td><td className="py-4 pr-4">{store.city}, {store.state}</td><td className="py-4 pr-4"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold capitalize">{store.status}</span></td><td className="py-4">{store.status === "approved" ? <form action={moderateStore}><input type="hidden" name="store_id" value={store.id}/><input type="hidden" name="status" value="suspended"/><button className="font-bold text-rose-700 hover:underline">Suspend</button></form> : store.status === "suspended" ? <form action={moderateStore}><input type="hidden" name="store_id" value={store.id}/><input type="hidden" name="status" value="approved"/><button className="font-bold text-[var(--brand)] hover:underline">Restore</button></form> : store.status === "rejected" ? <span className="text-xs text-slate-400">Awaiting resubmission</span> : <span className="text-xs text-slate-400">Review above</span>}</td></tr>; })}
-          {stores.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-slate-500">No vendor stores have been submitted yet.</td></tr>}
+          {stores.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-slate-500">{storesLoadError ? "Store list unavailable because the database query failed." : "No vendor stores have been submitted yet."}</td></tr>}
         </tbody></table></div>
       </section>
 
