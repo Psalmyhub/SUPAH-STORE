@@ -69,6 +69,15 @@ export default async function AdminDashboardPage() {
             <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-extrabold">{store.store_name}</h3><p className="mt-1 text-sm text-slate-500">{owner?.full_name || "Vendor"} · {owner?.email || "No email"}</p><p className="mt-1 text-xs text-slate-500">{store.city}, {store.state} · Submitted {date(store.created_at)}</p></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Pending</span></div>
             {store.description && <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{store.description}</p>}
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm"><span><strong>WhatsApp:</strong> {store.whatsapp_number}</span>{store.phone_number && <span><strong>Phone:</strong> {store.phone_number}</span>}</div>
+            <div className="mt-4 rounded-xl bg-[#f7f9f6] p-4 text-sm">
+              <p className="font-bold">Owner social profile</p>
+              <p className="mt-1 text-slate-600">{store.owner_social_platform || "Platform not provided"} · {store.owner_social_handle ? `@${store.owner_social_handle}` : "Handle not provided"}</p>
+              <p className="mt-3 font-bold">Business social pages</p>
+              <div className="mt-1 flex flex-col gap-1">
+                {store.social_page_url_1 && <a href={store.social_page_url_1} target="_blank" rel="noopener noreferrer" className="break-all text-[var(--brand)] underline">Business page 1 ↗</a>}
+                {store.social_page_url_2 && <a href={store.social_page_url_2} target="_blank" rel="noopener noreferrer" className="break-all text-[var(--brand)] underline">Business page 2 ↗</a>}
+              </div>
+            </div>
             <div className="mt-5 grid gap-3 border-t border-[var(--line)] pt-4 sm:grid-cols-[1fr_auto_auto]">
               <form action={moderateStore} className="flex min-w-0 flex-col gap-2 sm:flex-row"><input type="hidden" name="store_id" value={store.id}/><input type="hidden" name="status" value="rejected"/><input name="rejection_reason" required placeholder="Reason if rejecting" className="min-w-0 flex-1 rounded-xl border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--brand)]"/><button className="rounded-xl border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50">Reject</button></form>
               <form action={moderateStore}><input type="hidden" name="store_id" value={store.id}/><input type="hidden" name="status" value="approved"/><button className="w-full rounded-xl bg-[var(--brand)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-dark)]">Approve store</button></form>
