@@ -60,7 +60,9 @@ export default async function VendorApplicationPage() {
     </section></main>;
   }
 
-  const { data: warnings, error: warningsError } = store.status === "approved" ? await supabase.from("vendor_warnings").select("id, message, created_at").eq("store_id", store.id).order("created_at", { ascending: false }) : { data: [], error: null };\n\n  const statusText = store.status === "approved" ? "Your store is approved." : store.status === "rejected" ? "Your application needs changes." : store.status === "suspended" ? "Your store is currently suspended." : "Your application is awaiting review.";
+  const { data: warnings, error: warningsError } = store.status === "approved" ? await supabase.from("vendor_warnings").select("id, message, created_at").eq("store_id", store.id).order("created_at", { ascending: false }) : { data: [], error: null };
+
+  const statusText = store.status === "approved" ? "Your store is approved." : store.status === "rejected" ? "Your application needs changes." : store.status === "suspended" ? "Your store is currently suspended." : "Your application is awaiting review.";
   return <main className="min-h-screen bg-[#f0f6ef] px-5 py-12"><section className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm">
     <p className="eyebrow">APPLICATION STATUS</p><h1 className="mt-3 text-3xl font-black">{store.store_name}</h1>
     <p className="mt-5 rounded-xl bg-[#f0f6ef] p-4 font-semibold text-[var(--brand)]">{statusText}</p>
