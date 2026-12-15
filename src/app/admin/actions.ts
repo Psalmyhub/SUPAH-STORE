@@ -83,3 +83,45 @@ export async function unfeatureStore(formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
 }
+
+export async function moderateReport(formData: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const reportId = String(formData.get("report_id") || "");
+  const action = String(formData.get("moderation_action") || "");
+  const status = String(formData.get("report_status") || "reviewing");
+  const message = String(formData.get("warning_message") || "").trim();
+  if (!reportId || !["none", "remove_product", "suspend_store", "warn_vendor"].includes(action) || !["open", "reviewing", "resolved", "dismissed"].includes(status)) {
+    throw new Error("Invalid report moderation request.");
+  }
+  const { data: report, error: reportError } = await supabase.from("reports").select("id, product_id, store_id").eq("id", reportId).single();
+  if (reportError || !report) throw new Error("The report could not be found.");
+  let storeId = report.store_id as string | null;
+  if (report.product_id) {
+    const { data: product, error } = await supabase.from("products").select("id, store_id").eq("id", report.product_id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (product) storeId = product.store_id;
+  }
+  if (action === "remove_product") {
+    if (!report.product_id) throw new Error("This report does not refer to a product.");
+    const { error } = await supabase.from("products").update({ availability: "archived" }).eq("id", report.product_id);
+    if (error) throw new Error(error.message);
+  }
+  if (action === "suspend_store") {
+    if (!storeId) throw new Error("No store is associated with this report.");
+    const { error } = await supabase.from("stores").update({ status: "suspended" }).eq("id", storeId);
+    if (error) throw new Error(error.message);
+  }
+  if (action === "warn_vendor") {
+    if (!storeId || !message || message.length > 2000) throw new Error("Enter a warning message of up to 2,000 characters.");
+    const { error } = await supabase.from("vendor_warnings").insert({ store_id: storeId, admin_id: user.id, message });
+    if (error) throw new Error(error.message);
+  }
+  const { error: updateError } = await supabase.from("reports").update({ status }).eq("id", reportId);
+  if (updateError) throw new Error(updateError.message);
+  revalidatePath("/admin");
+  revalidatePath("/vendor/products");
+  if (storeId) {
+    const { data: store } = await supabase.from("stores").select("slug").eq("id", storeId).maybeSingle();
+    if (store?.slug) revalidatePath("/store/" + store.slug);
+  }
+}
