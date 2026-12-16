@@ -17,7 +17,21 @@ const benefits = [
   { icon: MessageCircle, title: "Order on WhatsApp", text: "Talk directly with the seller to confirm availability, payment and delivery." },
   { icon: ShieldCheck, title: "Approved storefronts", text: "Every public store goes through an approval process before it is listed." }
 ];
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+export default async function HomePage() {
+  const supabase = await createClient();
+  const [{ data: locations }, { data: ads }] = await Promise.all([
+    supabase.from("stores").select("state, city").eq("status", "approved"),
+    supabase.from("homepage_ads").select("id, title, description, media_url, media_type")
+      .eq("is_active", true)
+      .lte("starts_at", new Date().toISOString())
+      .or("ends_at.is.null,ends_at.gt." + new Date().toISOString())
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(8)
+  ]);
+  const states = [...new Set((locations ?? []).map((item) => item.state).filter(Boolean))].sort();
+  const locationPairs = (locations ?? []).filter((item) => item.state && item.city);
   return <main>
     <header className="border-b border-[var(--line)] bg-white">
       <div className="container flex h-[76px] items-center justify-between gap-5">
@@ -36,6 +50,7 @@ export default function HomePage() {
         </div>
       </div>
     </header>
+    <div className="container pt-7"><HomepageAdBanner ads={ads ?? []} /></div>
     <section className="overflow-hidden bg-[#f0f6ef]">
       <div className="container grid min-h-[570px] items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-20">
         <div>
