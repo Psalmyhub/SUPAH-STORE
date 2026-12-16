@@ -10,7 +10,7 @@ type SearchParams = { q?: string; state?: string; city?: string };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const q = (params.q ?? "").trim().slice(0, 120);
+  const q = (params.q ?? "").trim().replace(/[,%()]/g, " ").replace(/\s+/g, " ").slice(0, 120);
   const state = (params.state ?? "").trim().slice(0, 100);
   const city = (params.city ?? "").trim().slice(0, 100);
   const supabase = await createClient();
@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         .eq("stores.status", "approved")
         .order("created_at", { ascending: false })
         .limit(60);
-      if (q) query = query.ilike("name", "%" + q.replace(/[%_]/g, " ") + "%");
+      if (q) query = query.or("name.ilike.%"+q+"%,description.ilike.%"+q+"%");
       if (state) query = query.eq("stores.state", state);
       if (city) query = query.eq("stores.city", city);
       return query;
