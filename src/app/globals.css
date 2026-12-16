@@ -13,3 +13,14 @@ button, input { font: inherit; }
 .eyebrow { color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .section-title { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
 .muted { color: var(--muted); }
+
+/* User-selectable dark theme. */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #101812; color: #edf4ee; }
+html[data-theme="dark"] .bg-white { background-color: #18231d !important; }
+html[data-theme="dark"] .bg-\\[\\#f7f9f6\\], html[data-theme="dark"] .bg-\\[\\#f5f7f3\\], html[data-theme="dark"] .bg-\\[\\#f0f6ef\\] { background-color: #101812 !important; }
+html[data-theme="dark"] .text-slate-500, html[data-theme="dark"] .text-slate-600, html[data-theme="dark"] .text-slate-700 { color: #b8c8bc !important; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { background-color: #18231d; color: #edf4ee; border-color: #35473a; }
+html[data-theme="dark"] .border-\\[var\\(--line\\)\\] { border-color: #35473a !important; }
+html[data-theme="dark"] nav[aria-label="Main navigation"] { background: rgba(24,35,29,.96); border-color: #35473a; }
+html[data-theme="dark"] nav[aria-label="Main navigation"] a { color: #d0ded3; }
