@@ -9,13 +9,19 @@ export default function MarketplaceSearch({
   states,
   locations,
   compact = false,
+  initialQuery = "",
+  initialState = "",
+  initialCity = "",
 }: {
   states: string[];
   locations: Location[];
   compact?: boolean;
+  initialQuery?: string;
+  initialState?: string;
+  initialCity?: string;
 }) {
-  const [selectedState, setSelectedState] = useState("");
-  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedState, setSelectedState] = useState(initialState);
+  const [selectedCity, setSelectedCity] = useState(initialCity);
   const cities = useMemo(
     () => [...new Set(locations.filter((item) => !selectedState || item.state === selectedState).map((item) => item.city))].sort(),
     [locations, selectedState]
@@ -34,7 +40,7 @@ export default function MarketplaceSearch({
       <label className="flex min-w-0 items-center gap-2 px-3">
         <Search className="shrink-0 text-slate-400" size={19} />
         <span className="sr-only">Search for an item</span>
-        <input name="q" placeholder="What item are you looking for?" className="min-w-0 w-full bg-transparent py-3 text-sm outline-none placeholder:text-slate-400" />
+        <input name="q" defaultValue={initialQuery} placeholder="What item are you looking for?" className="min-w-0 w-full bg-transparent py-3 text-sm outline-none placeholder:text-slate-400" />
       </label>
       <label className="flex items-center gap-2 border-t border-[var(--line)] px-3 sm:border-l sm:border-t-0">
         <MapPin className="shrink-0 text-slate-400" size={17} />
