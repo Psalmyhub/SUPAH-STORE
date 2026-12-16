@@ -9,13 +9,19 @@ export default function MarketplaceSearch({
   states,
   locations,
   compact = false,
+  initialQuery = "",
+  initialState = "",
+  initialCity = "",
 }: {
   states: string[];
   locations: Location[];
   compact?: boolean;
+  initialQuery?: string;
+  initialState?: string;
+  initialCity?: string;
 }) {
-  const [selectedState, setSelectedState] = useState("");
-  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedState, setSelectedState] = useState(initialState);
+  const [selectedCity, setSelectedCity] = useState(initialCity);
   const cities = useMemo(
     () => [...new Set(locations.filter((item) => !selectedState || item.state === selectedState).map((item) => item.city))].sort(),
     [locations, selectedState]
