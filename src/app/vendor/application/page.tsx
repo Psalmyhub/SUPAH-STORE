@@ -12,7 +12,7 @@ export default async function VendorApplicationPage() {
   if (!user) redirect("/vendor/login");
 
   const [{ data: store, error: storeError }, { data: categories }] = await Promise.all([
-    supabase.from("stores").select("store_name, status, rejection_reason").eq("owner_id", user.id).maybeSingle(),
+    supabase.from("stores").select("id, store_name, status, rejection_reason").eq("owner_id", user.id).maybeSingle(),
     supabase.from("categories").select("id, name").eq("is_active", true).order("name")
   ]);
   if (storeError) throw new Error("We couldn't load your vendor application. Please try again.");
@@ -60,11 +60,13 @@ export default async function VendorApplicationPage() {
     </section></main>;
   }
 
+  const { data: warnings, error: warningsError } = store.status === "approved" ? await supabase.from("vendor_warnings").select("id, message, created_at").eq("store_id", store.id).order("created_at", { ascending: false }) : { data: [], error: null };
+
   const statusText = store.status === "approved" ? "Your store is approved." : store.status === "rejected" ? "Your application needs changes." : store.status === "suspended" ? "Your store is currently suspended." : "Your application is awaiting review.";
   return <main className="min-h-screen bg-[#f0f6ef] px-5 py-12"><section className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm">
     <p className="eyebrow">APPLICATION STATUS</p><h1 className="mt-3 text-3xl font-black">{store.store_name}</h1>
     <p className="mt-5 rounded-xl bg-[#f0f6ef] p-4 font-semibold text-[var(--brand)]">{statusText}</p>
     {store.rejection_reason && <p className="mt-4 text-sm text-slate-600">Admin feedback: {store.rejection_reason}</p>}
-    <p className="muted mt-5 text-sm">Store status: {store.status}</p>{store.status === "approved" && <Link href="/vendor/products" className="mt-6 inline-flex rounded-xl bg-[var(--brand)] px-5 py-3 font-bold text-white">Manage products / Post a product →</Link>}<Link href="/" className="mt-6 inline-block font-bold text-[var(--brand)]">Back to marketplace →</Link>
+    <p className="muted mt-5 text-sm">Store status: {store.status}</p>{store.status === "approved" && <div className="mt-6 flex flex-wrap gap-3"><Link href="/vendor/products" className="inline-flex rounded-xl bg-[var(--brand)] px-5 py-3 font-bold text-white">Manage products / Post a product →</Link><Link href="/vendor/store/edit" className="inline-flex rounded-xl border border-[var(--line)] px-5 py-3 font-bold text-[var(--brand)]">Edit store</Link></div>}{store.status === "approved" && <section className="mt-8 border-t border-[var(--line)] pt-6"><h2 className="text-lg font-extrabold">Store moderation notices</h2>{warningsError ? <p className="mt-3 text-sm text-rose-700">Moderation notices could not be loaded.</p> : warnings?.length ? <div className="mt-3 space-y-3">{warnings.map((warning) => <article key={warning.id} className="rounded-xl border border-amber-200 bg-amber-50 p-4"><p className="text-sm leading-6 text-amber-950">{warning.message}</p><p className="mt-2 text-xs text-amber-800">{new Date(warning.created_at).toLocaleString("en-NG")}</p></article>)}</div> : <p className="muted mt-2 text-sm">No moderation notices.</p>}</section>}<Link href="/" className="mt-6 inline-block font-bold text-[var(--brand)]">Back to marketplace →</Link>
   </section></main>;
 }
