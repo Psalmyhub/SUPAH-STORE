@@ -2,19 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { Search, MapPin } from "lucide-react";
+import { NIGERIAN_CITIES, NIGERIAN_STATES } from "@/lib/nigerian-locations";
 
 type Location = { state: string; city: string };
 
 export default function MarketplaceSearch({
-  states,
-  locations,
+  states = NIGERIAN_STATES,
+  locations = NIGERIAN_CITIES,
   compact = false,
   initialQuery = "",
   initialState = "",
   initialCity = "",
 }: {
-  states: string[];
-  locations: Location[];
+  states?: string[];
+  locations?: Location[];
   compact?: boolean;
   initialQuery?: string;
   initialState?: string;
@@ -22,10 +23,11 @@ export default function MarketplaceSearch({
 }) {
   const [selectedState, setSelectedState] = useState(initialState);
   const [selectedCity, setSelectedCity] = useState(initialCity);
-  const cities = useMemo(
-    () => [...new Set(locations.filter((item) => !selectedState || item.state === selectedState).map((item) => item.city))].sort(),
-    [locations, selectedState]
-  );
+  const cities = useMemo(() => {
+    const stored = locations.filter((item) => !selectedState || item.state === selectedState).map((item) => item.city);
+    const official = NIGERIAN_CITIES.filter((item) => !selectedState || item.state === selectedState).map((item) => item.city);
+    return [...new Set([...official, ...stored])].sort((a, b) => a.localeCompare(b));
+  }, [locations, selectedState]);
 
   function changeState(value: string) {
     setSelectedState(value);
@@ -46,15 +48,15 @@ export default function MarketplaceSearch({
         <MapPin className="shrink-0 text-slate-400" size={17} />
         <span className="sr-only">Filter by state</span>
         <select name="state" value={selectedState} onChange={(event) => changeState(event.target.value)} className="w-full bg-transparent py-3 text-sm text-slate-700 outline-none">
-          <option value="">All states</option>
-          {states.map((state) => <option key={state} value={state}>{state}</option>)}
+          <option value="">All states & FCT</option>
+          {NIGERIAN_STATES.map((state) => <option key={state} value={state}>{state === "FCT" ? "Federal Capital Territory (FCT)" : state}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-2 border-t border-[var(--line)] px-3 sm:border-l sm:border-t-0">
         <MapPin className="shrink-0 text-slate-400" size={17} />
-        <span className="sr-only">Filter by city</span>
+        <span className="sr-only">Filter by city or capital</span>
         <select name="city" value={selectedCity} onChange={(event) => setSelectedCity(event.target.value)} className="w-full bg-transparent py-3 text-sm text-slate-700 outline-none">
-          <option value="">All cities</option>
+          <option value="">All cities & capitals</option>
           {cities.map((city) => <option key={city} value={city}>{city}</option>)}
         </select>
       </label>
