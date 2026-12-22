@@ -3,6 +3,7 @@ import { ArrowRight, Store, ShieldCheck, MessageCircle, Smartphone, Shirt, House
 import { createClient } from "@/lib/supabase/server";
 import HomepageAdBanner from "@/components/homepage-ad-banner";
 import MarketplaceSearch from "@/components/marketplace-search";
+import { NIGERIAN_CITIES, NIGERIAN_STATES } from "@/lib/nigerian-locations";
 
 const categories = [
   { name: "Electronics", detail: "Gadgets & accessories", icon: Smartphone },
@@ -20,7 +21,7 @@ const benefits = [
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: locations }, { data: ads }] = await Promise.all([
+  const [{ data: locations }, { data: ads }, { data: products, error: productsError }] = await Promise.all([
     supabase.from("stores").select("state, city").eq("status", "approved"),
     supabase.from("homepage_ads").select("id, title, description, media_url, media_type")
       .eq("is_active", true)
@@ -28,10 +29,12 @@ export default async function HomePage() {
       .or("ends_at.is.null,ends_at.gt." + new Date().toISOString())
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
-      .limit(8)
+      .limit(8),
+    supabase.from("products").select("id, name, slug, description, price, compare_at_price, created_at, product_images(image_url, sort_order), stores!inner(id, store_name, slug, state, city, status)")
+      .eq("availability", "available").eq("stores.status", "approved").order("created_at", { ascending: false }).limit(48)
   ]);
-  const states = [...new Set((locations ?? []).map((item) => item.state).filter(Boolean))].sort();
-  const locationPairs = (locations ?? []).filter((item) => item.state && item.city);
+  const states = NIGERIAN_STATES;
+  const locationPairs = [...NIGERIAN_CITIES, ...(locations ?? []).filter((item) => item.state && item.city)];
   return <main>
     <header className="border-b border-[var(--line)] bg-white">
       <div className="container flex h-[76px] items-center justify-between gap-5">
@@ -51,7 +54,7 @@ export default async function HomePage() {
       </div>
     </header>
     <div className="container pt-7"><HomepageAdBanner ads={ads ?? []} /></div>
-    <section className="overflow-hidden bg-[#f0f6ef]">
+    <section className="container py-12" aria-labelledby="latest-products-heading">\n      <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">FRESH FROM OUR VENDORS</p><h2 id="latest-products-heading" className="section-title mt-2">Latest products</h2><p className="muted mt-2">New listings from approved Nigerian businesses.</p></div><Link href="/search" className="text-sm font-bold text-[var(--brand)]">Explore all products <ArrowRight size={16} className="inline"/></Link></div>\n      {productsError ? <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">Products could not be loaded: {productsError.message}</p> : !products?.length ? <p className="muted mt-6 rounded-2xl border border-dashed border-[var(--line)] bg-white p-10 text-center text-sm">New vendor products will appear here as soon as they are published.</p> : <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => { const store = Array.isArray(product.stores) ? product.stores[0] : product.stores; const photo = (product.product_images ?? []).sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url; return <article key={product.id} className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm"><Link href={"/store/"+store.slug} className="block">{photo ? <img src={photo} alt={product.name} className="h-52 w-full bg-[#eef2eb] object-cover"/> : <div className="grid h-52 place-items-center bg-[#eef2eb] text-sm text-slate-400">No product photo</div>}</Link><div className="p-4"><p className="text-xs font-semibold text-slate-500">{store.store_name} · {store.city}, {store.state}</p><h3 className="mt-2 line-clamp-2 font-extrabold">{product.name}</h3>{product.description && <p className="muted mt-2 line-clamp-2 text-sm">{product.description}</p>}<p className="mt-3 text-lg font-black text-[var(--brand)]">₦{Number(product.price).toLocaleString("en-NG")}</p><Link href={"/store/"+store.slug} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--brand)]">View product <ArrowRight size={14}/></Link></div></article>;})}</div>}\n    </section>\n    <section className="overflow-hidden bg-[#f0f6ef]">
       <div className="container grid min-h-[570px] items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-20">
         <div>
           <div className="mb-7"><MarketplaceSearch states={states} locations={locationPairs} compact /></div>
