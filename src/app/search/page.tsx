@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import MarketplaceSearch from "@/components/marketplace-search";
+import { NIGERIAN_CITIES, NIGERIAN_STATES } from "@/lib/nigerian-locations";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Search products | Supah Store" };
@@ -31,8 +32,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     })(),
   ]);
 
-  const states = [...new Set((locations ?? []).map((item) => item.state).filter(Boolean))].sort();
-  const locationPairs = (locations ?? []).filter((item) => item.state && item.city);
+  const states = NIGERIAN_STATES;
+  const locationPairs = [...NIGERIAN_CITIES, ...(locations ?? []).filter((item) => item.state && item.city)];
   const products = productsResult.data ?? [];
 
   return <main className="min-h-screen bg-[#f7f9f6]">
