@@ -135,7 +135,7 @@ export async function updateProduct(formData: FormData) {
   let slug = baseSlug;
   for (let suffix = 2; ; suffix++) {
     let query = supabase.from("products").select("id").eq("slug", slug);
-    if (suffix === 2) query = query.neq("id", product.id);
+    query = query.neq("id", product.id);
     const { data: match, error } = await query.maybeSingle();
     if (error) throw new Error("We couldn't prepare the product URL.");
     if (!match) break;
