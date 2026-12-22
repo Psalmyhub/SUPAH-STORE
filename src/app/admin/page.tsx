@@ -51,7 +51,7 @@ export default async function AdminDashboardPage() {
     <header className="border-b border-[var(--line)] bg-white">
       <div className="container flex min-h-[76px] items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 font-black"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand)] text-white"><Store size={20}/></span>supah<span className="text-[var(--brand)]">store</span><span className="ml-2 rounded-full bg-[#edf5ed] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand)]">Admin</span></Link>
-        <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:inline">{profile.full_name || profile.email}</span><Link href="/" className="inline-flex items-center gap-2 font-bold text-[var(--brand)]"><ArrowLeft size={16}/> Marketplace</Link></div>
+        <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:inline">{profile.full_name || profile.email}</span><Link href="/" className="inline-flex items-center gap-2 font-bold text-[var(--brand)]"><ArrowLeft size={16}/> Marketplace</Link><Link href="/admin/ads" className="font-bold text-[var(--brand)]">Homepage ads</Link></div>
       </div>
     </header>
     <div className="container py-10">
