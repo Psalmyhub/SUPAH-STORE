@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Search, Store, ShieldCheck, MessageCircle, Smartphone, Shirt, House, Sparkles, Watch, Package } from "lucide-react";
+import { ArrowRight, Store, ShieldCheck, MessageCircle, Smartphone, Shirt, House, Sparkles, Watch, Package } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import HomepageAdBanner from "@/components/homepage-ad-banner";
+import MarketplaceSearch from "@/components/marketplace-search";
 
 const categories = [
   { name: "Electronics", detail: "Gadgets & accessories", icon: Smartphone },
@@ -14,7 +17,21 @@ const benefits = [
   { icon: MessageCircle, title: "Order on WhatsApp", text: "Talk directly with the seller to confirm availability, payment and delivery." },
   { icon: ShieldCheck, title: "Approved storefronts", text: "Every public store goes through an approval process before it is listed." }
 ];
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+export default async function HomePage() {
+  const supabase = await createClient();
+  const [{ data: locations }, { data: ads }] = await Promise.all([
+    supabase.from("stores").select("state, city").eq("status", "approved"),
+    supabase.from("homepage_ads").select("id, title, description, media_url, media_type")
+      .eq("is_active", true)
+      .lte("starts_at", new Date().toISOString())
+      .or("ends_at.is.null,ends_at.gt." + new Date().toISOString())
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(8)
+  ]);
+  const states = [...new Set((locations ?? []).map((item) => item.state).filter(Boolean))].sort();
+  const locationPairs = (locations ?? []).filter((item) => item.state && item.city);
   return <main>
     <header className="border-b border-[var(--line)] bg-white">
       <div className="container flex h-[76px] items-center justify-between gap-5">
@@ -33,17 +50,13 @@ export default function HomePage() {
         </div>
       </div>
     </header>
+    <div className="container pt-7"><HomepageAdBanner ads={ads ?? []} /></div>
     <section className="overflow-hidden bg-[#f0f6ef]">
       <div className="container grid min-h-[570px] items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-20">
         <div>
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d5e6d6] bg-white/80 px-4 py-2 text-xs font-bold text-[var(--brand)]"><span className="h-2 w-2 rounded-full bg-[var(--brand)]"/> MADE FOR NIGERIAN BUSINESSES</div>
+          <div className="mb-7"><MarketplaceSearch states={states} locations={locationPairs} compact /></div>
           <h1 className="max-w-[650px] text-[clamp(44px,6vw,72px)] font-black leading-[.99] tracking-[-.065em] text-[#17251c]">Your next great find is <span className="text-[var(--brand)]">closer than you think.</span></h1>
           <p className="mt-7 max-w-[510px] text-lg leading-8 text-[#59665d]">Discover products from businesses across Nigeria. Find a store you love and order directly from the people behind it.</p>
-          <form action="/search" className="mt-9 flex max-w-[570px] items-center gap-2 rounded-2xl border border-[#e0e7df] bg-white p-2 shadow-[0_12px_40px_rgba(35,65,42,.08)]">
-            <Search className="ml-3 shrink-0 text-slate-400" size={21}/>
-            <input name="q" placeholder="What are you looking for today?" className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm outline-none placeholder:text-slate-400"/>
-            <button className="rounded-xl bg-[var(--brand)] px-5 py-3.5 text-sm font-bold text-white hover:bg-[var(--brand-dark)]">Search</button>
-          </form>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#657168]"><span>✓ Browse without an account</span><span>✓ Chat with sellers directly</span><span>✓ Prices in naira</span></div>
         </div>
         <div className="relative mx-auto w-full max-w-[500px]">
