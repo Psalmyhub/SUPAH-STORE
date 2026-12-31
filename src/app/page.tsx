@@ -20,7 +20,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     supabase.from("stores").select("state, city, local_area").eq("status", "approved"),
     supabase.from("categories").select("id, name, slug").eq("is_active", true).order("name"),
     supabase.from("premium_spotlight_submissions")
-      .select("id, starts_at, ends_at, products!inner(name, slug, description, price, product_images(image_url, sort_order), stores!inner(store_name, slug, state, city, whatsapp_number, status, premium_until))")
+      .select("id, starts_at, ends_at, products!inner(name, slug, description, price, product_images(image_url, sort_order), stores!inner(store_name, slug, state, city, whatsapp_number, status))")
       .lte("starts_at", now).gt("ends_at", now).order("created_at", { ascending: false }).limit(40)
   ]);
 
@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const activeSpotlights = (spotlights ?? []).filter((item) => {
     const product = Array.isArray(item.products) ? item.products[0] : item.products;
     const store = product && (Array.isArray(product.stores) ? product.stores[0] : product.stores);
-    return store?.status === "approved" && store?.premium_until && new Date(store.premium_until).getTime() > Date.now();
+    return store?.status === "approved";
   });
 
   return <main className="min-h-screen bg-[#f7f9f6]">
