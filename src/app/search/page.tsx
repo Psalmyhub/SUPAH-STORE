@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const city = (params.city ?? "").trim().slice(0, 100);\n  const area = (params.area ?? "").trim().replace(/[,%()]/g, " ").replace(/\\s+/g, " ").slice(0, 120);\n  const category = (params.category ?? "").trim().toLowerCase().slice(0, 80);
   const supabase = await createClient();
 
-  const [{ data: locations }, categoryResult, productsResult] = await Promise.all([
+  const categoryResult = category ? await supabase.from("categories").select("id").eq("slug", category).eq("is_active", true).maybeSingle() : { data: null, error: null };\n  const [{ data: locations }, productsResult] = await Promise.all([
     supabase.from("stores").select("state, city").eq("status", "approved"),
     (async () => {
       let query = supabase.from("products")
