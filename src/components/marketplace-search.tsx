@@ -60,7 +60,7 @@ export default function MarketplaceSearch({
           {cities.map((city) => <option key={city} value={city}>{city}</option>)}
         </select>
       </label>
-      <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-3 text-sm font-bold text-white hover:bg-[var(--brand-dark)]">
+      <label className="flex items-center gap-2 border-t border-[var(--line)] px-3 sm:col-span-3 sm:border-l sm:border-t-0"><MapPin className="shrink-0 text-slate-400" size={17}/><span className="sr-only">Neighbourhood or local area</span><input name="area" defaultValue={initialArea} placeholder="Neighbourhood / local area (e.g. GRA, Lekki Phase 1)" className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-slate-400"/></label>\n      <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-3 text-sm font-bold text-white hover:bg-[var(--brand-dark)]">
         <Search size={17} /> Search
       </button>
     </form>
