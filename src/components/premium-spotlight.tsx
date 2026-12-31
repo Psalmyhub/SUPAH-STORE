@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X, MapPin, Sparkles } from "lucide-react";
 
 type Store = {
@@ -30,7 +30,7 @@ function one<T>(value: T | T[]): T {
 }
 
 export default function PremiumSpotlight({ submissions }: { submissions: SpotlightSubmission[] }) {
-  const [active, setActive] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);\n  const touchStartX = useRef<number | null>(null);
   const current = active === null ? null : submissions[active];
   const product = current ? one(current.products) : null;
   const store = product ? one(product.stores) : null;
@@ -70,7 +70,7 @@ export default function PremiumSpotlight({ submissions }: { submissions: Spotlig
       </div>
     </section>
     {current && product && store && <div role="dialog" aria-modal="true" aria-label={product.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-6" onClick={() => setActive(null)}>
-      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-[#111a14] text-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+      <div className="relative flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-[#111a14] text-white shadow-2xl" onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0].clientX - touchStartX.current; if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1); touchStartX.current = null; }}>
         <div className="absolute left-4 right-4 top-4 z-10 flex gap-1.5">{submissions.map((item,index)=><span key={item.id} className="h-1 flex-1 rounded-full" style={{background:index===active?"#f5b942":"rgba(255,255,255,.4)"}}/>)}</div>
         <button type="button" aria-label="Close spotlight" onClick={() => setActive(null)} className="absolute right-4 top-8 z-20 grid h-10 w-10 place-items-center rounded-full bg-black/45"><X size={20}/></button>
         <div className="relative min-h-[260px] flex-1 bg-black sm:min-h-[360px]">
