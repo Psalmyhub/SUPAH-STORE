@@ -7,16 +7,16 @@ import { NIGERIAN_CITIES, NIGERIAN_STATES } from "@/lib/nigerian-locations";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Search products | Supah Store" };
 
-type SearchParams = { q?: string; state?: string; city?: string; area?: string };
+type SearchParams = { q?: string; state?: string; city?: string; area?: string; category?: string };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[,%()]/g, " ").replace(/\s+/g, " ").slice(0, 120);
   const state = (params.state ?? "").trim().slice(0, 100);
-  const city = (params.city ?? "").trim().slice(0, 100);\n  const area = (params.area ?? "").trim().replace(/[,%()]/g, " ").replace(/\\s+/g, " ").slice(0, 120);
+  const city = (params.city ?? "").trim().slice(0, 100);\n  const area = (params.area ?? "").trim().replace(/[,%()]/g, " ").replace(/\\s+/g, " ").slice(0, 120);\n  const category = (params.category ?? "").trim().toLowerCase().slice(0, 80);
   const supabase = await createClient();
 
-  const [{ data: locations }, productsResult] = await Promise.all([
+  const [{ data: locations }, categoryResult, productsResult] = await Promise.all([
     supabase.from("stores").select("state, city").eq("status", "approved"),
     (async () => {
       let query = supabase.from("products")
@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         .limit(60);
       if (q) query = query.or("name.ilike.%"+q+"%,description.ilike.%"+q+"%");
       if (state) query = query.eq("stores.state", state);
-      if (city) query = query.eq("stores.city", city);\n      if (area) query = query.ilike("stores.address", "%" + area + "%");
+      if (city) query = query.eq("stores.city", city);\n      if (area) query = query.ilike("stores.address", "%" + area + "%");\n      if (category && categoryResult.data?.id) query = query.eq("category_id", categoryResult.data.id);
       return query;
     })(),
   ]);
