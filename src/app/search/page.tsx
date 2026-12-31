@@ -7,13 +7,13 @@ import { NIGERIAN_CITIES, NIGERIAN_STATES } from "@/lib/nigerian-locations";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Search products | Supah Store" };
 
-type SearchParams = { q?: string; state?: string; city?: string };
+type SearchParams = { q?: string; state?: string; city?: string; area?: string };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[,%()]/g, " ").replace(/\s+/g, " ").slice(0, 120);
   const state = (params.state ?? "").trim().slice(0, 100);
-  const city = (params.city ?? "").trim().slice(0, 100);
+  const city = (params.city ?? "").trim().slice(0, 100);\n  const area = (params.area ?? "").trim().replace(/[,%()]/g, " ").replace(/\\s+/g, " ").slice(0, 120);
   const supabase = await createClient();
 
   const [{ data: locations }, productsResult] = await Promise.all([
@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         .limit(60);
       if (q) query = query.or("name.ilike.%"+q+"%,description.ilike.%"+q+"%");
       if (state) query = query.eq("stores.state", state);
-      if (city) query = query.eq("stores.city", city);
+      if (city) query = query.eq("stores.city", city);\n      if (area) query = query.ilike("stores.address", "%" + area + "%");
       return query;
     })(),
   ]);
@@ -39,9 +39,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return <main className="min-h-screen bg-[#f7f9f6]">
     <header className="border-b border-[var(--line)] bg-white"><div className="container flex min-h-[72px] items-center justify-between gap-4"><Link href="/" className="text-xl font-black">supah<span className="text-[var(--brand)]">store</span></Link><Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--brand)]"><ArrowLeft size={16}/> Home</Link></div></header>
     <div className="container py-10">
-      <p className="eyebrow">FIND WHAT YOU NEED</p><h1 className="mt-2 text-3xl font-black">Search the marketplace</h1><p className="muted mt-2">Find products by name and narrow the results by state and city.</p>
-      <div className="mt-6"><MarketplaceSearch states={states} locations={locationPairs} initialQuery={q} initialState={state} initialCity={city}/></div>
-      <div className="mt-9 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black">{q ? 'Results for "' + q + '"' : "Available products"}</h2><p className="muted mt-1 text-sm">{[city, state].filter(Boolean).join(", ") || "All locations"} · {products.length} results shown</p></div></div>
+      <p className="eyebrow">FIND WHAT YOU NEED</p><h1 className="mt-2 text-3xl font-black">Search the marketplace</h1><p className="muted mt-2">Find products by name, state, city, and neighbourhood.</p>
+      <div className="mt-6"><MarketplaceSearch states={states} locations={locationPairs} initialQuery={q} initialState={state} initialCity={city} initialArea={area}/></div>
+      <div className="mt-9 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black">{q ? 'Results for "' + q + '"' : "Available products"}</h2><p className="muted mt-1 text-sm">{[area, city, state].filter(Boolean).join(", ") || "All locations"} · {products.length} results shown</p></div></div>
       {productsResult.error ? <p role="alert" className="mt-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">Search failed: {productsResult.error.message}</p> : products.length === 0 ? <div className="mt-6 rounded-2xl border border-dashed border-[var(--line)] bg-white p-10 text-center"><Search className="mx-auto text-slate-400" size={28}/><p className="mt-3 font-bold">No matching products found</p><p className="muted mt-1 text-sm">Try another item or choose a different location.</p></div> : <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product) => {
           const store = Array.isArray(product.stores) ? product.stores[0] : product.stores;
